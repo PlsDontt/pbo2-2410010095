@@ -8,7 +8,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
-        <exec.mainClass>id.ac.uniska.pbo2.p11.P11JdbcDasar</exec.mainClass>
+        <exec.mainClass>id.ac.uniska.pbo2.p11.CrudAnggotaKonsol</exec.mainClass>
     </properties>
     <dependencies>
     <dependency>
