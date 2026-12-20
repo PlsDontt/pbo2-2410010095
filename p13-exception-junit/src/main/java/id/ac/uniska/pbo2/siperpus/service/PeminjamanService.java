@@ -82,6 +82,42 @@ public class PeminjamanService {
         return denda;
     }
 
+    /**
+     * Menambah 7 hari pada jatuh tempo. Hanya boleh satu kali untuk setiap peminjaman, dan tidak
+     * boleh jika peminjaman sudah dikembalikan atau sudah melewati jatuh tempo.
+     */
+    public Peminjaman perpanjang(int peminjamanId, LocalDate tanggal)
+            throws AturanPeminjamanException {
+        Peminjaman peminjaman = peminjamanDao.cariId(peminjamanId);
+        if (peminjaman == null) {
+            throw new AturanPeminjamanException("Data peminjaman tidak ditemukan.");
+        }
+        if (peminjaman.sudahKembali()) {
+            throw new AturanPeminjamanException(
+                    "Buku pada peminjaman ini sudah dikembalikan, jadi tidak dapat diperpanjang.");
+        }
+        // Perpanjangan dianggap sudah pernah dilakukan jika masa pinjam lebih dari 7 hari
+        long masaPinjam = ChronoUnit.DAYS.between(
+                peminjaman.tanggalPinjam(), peminjaman.jatuhTempo());
+        if (masaPinjam > LAMA_PINJAM_HARI) {
+            throw new AturanPeminjamanException(
+                    "Peminjaman ini sudah pernah diperpanjang. Perpanjangan hanya boleh satu kali.");
+        }
+        if (tanggal.isAfter(peminjaman.jatuhTempo())) {
+            throw new AturanPeminjamanException("Peminjaman sudah melewati jatuh tempo "
+                    + peminjaman.jatuhTempo() + " dan tidak dapat diperpanjang. "
+                    + "Kembalikan buku terlebih dahulu.");
+        }
+        Peminjaman diperpanjang = new Peminjaman(peminjaman.id(), peminjaman.anggotaId(),
+                peminjaman.bukuId(), peminjaman.tanggalPinjam(),
+                peminjaman.jatuhTempo().plusDays(LAMA_PINJAM_HARI),
+                peminjaman.tanggalKembali(), peminjaman.denda());
+        peminjamanDao.ubah(diperpanjang);
+        LOG.info(() -> "Peminjaman " + peminjamanId + " diperpanjang sampai "
+                + diperpanjang.jatuhTempo());
+        return diperpanjang;
+    }
+
     /** Denda Rp1.000 untuk setiap hari keterlambatan setelah jatuh tempo. */
     public static long hitungDenda(LocalDate jatuhTempo, LocalDate tanggalKembali) {
         long hariTerlambat = ChronoUnit.DAYS.between(jatuhTempo, tanggalKembali);

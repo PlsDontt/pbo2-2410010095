@@ -122,7 +122,7 @@ class PeminjamanServiceTest {
         assertThrows(AturanPeminjamanException.class,
                 () -> service.kembalikan(p.id(), TANGGAL_PINJAM.minusDays(1)));
     }
-
+    
     @ParameterizedTest(name = "kembali {0} hari setelah jatuh tempo, denda {1}")
     @CsvSource({"-2, 0", "0, 0", "1, 1000", "5, 5000"})
     void hitungDendaSesuaiHariTerlambat(int selisihHari, long dendaHarapan) {
